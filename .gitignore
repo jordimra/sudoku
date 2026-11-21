@@ -1,0 +1,17 @@
+# Skills y cachés de agentes
+.agents/
+.playwright-mcp/
+
+# Herramientas de test (solo desarrollo)
+node_modules/
+tests/fixtures/roundtrip-*.json
+
+# Editores y SO
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+
