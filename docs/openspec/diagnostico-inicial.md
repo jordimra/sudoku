@@ -162,5 +162,3 @@ No existe matriz de severidad aprobada → se documentan **probabilidad e impact
 - **Fase 4 (workflow):** definir el flujo de cambios con tests de caracterización ejecutados antes y después de cada cambio, y análisis de diferencias contra la línea base.
 - **Fase 5 (validación):** comprobar entregables, riesgos abiertos y la estabilidad de la línea base (los tests de caracterización deben dar el mismo resultado antes/después de cada cambio no relacionado).
 - **Condición de salida de esta fase:** APROBADA (22/11/2026): diagnóstico aprobado y P1–P3 resueltas (ver §8).
-
-
