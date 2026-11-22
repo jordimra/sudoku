@@ -32,3 +32,6 @@ Juego de Sudoku web sin build y sin dependencias: PHP + CSS + JS ES6 (módulos n
 
 ## OpenSpec
 - El proyecto gestiona cambios con OpenSpec en `openspec/` (schema `spec-driven`). Skills en `.agents/skills/` (gitignoreado).
+- Comandos verificados (OpenSpec CLI 2.1.0): `openspec new change <nombre>`, `openspec status --change <id>`, `openspec validate --all`, `openspec list [--specs]`, `openspec archive <cambio>` (solo con autorización expresa).
+- Tests de caracterización: `tests/*.test.mjs` ejecutados con `node --test` desde la raíz (Node ≥ 20; NO usar `node --test <directorio>`). Fixtures JSON en `tests/fixtures/` (los `roundtrip-*.json` son locales, gitignoreados).
+- Reglas de flujo: línea base ANTES/DESPUÉS de cualquier cambio en `js/` o `index.php`; no modificar tests de caracterización sin aprobación; cambios de documentación pura llevan `skip_specs: true`. Ver `docs/openspec/flujo-de-trabajo.md`.
