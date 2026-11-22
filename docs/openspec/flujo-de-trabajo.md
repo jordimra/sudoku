@@ -14,9 +14,9 @@ Responsables: **humano** = aprobador (alcance, specs, diffs, commits, archivo); 
 4. **Diseño y riesgos:** `design.md` con decisiones técnicas y riesgos (IDs del diagnóstico), o sección en la propuesta si el cambio es trivial.
 5. **Tareas:** `tasks.md` verificables con checkboxes `[ ]`/`[x]`/`[!]` (convención de OpenSpec).
 6. **Aprobación humana:** propuesta + deltas + tareas aprobadas ANTES de implementar. `openspec validate <cambio>` y `openspec status --change <cambio>` deben ser coherentes.
-7. **Línea base ANTES:** ejecutar la suite de caracterización (`node --test` desde la raíz) y el checklist manual T19 si el cambio toca UI; registrar resultados (resumen compacto en `tasks.md`).
+7. **Línea base ANTES:** ejecutar la suite de caracterización (`node --test` desde la raíz) y el checklist manual T19 si el cambio toca UI; registrar resultados con el **número de tests ejecutados** (resumen compacto en `tasks.md`; 0 tests = `[!]`).
 8. **Implementar:** solo el alcance aprobado; no tocar `js/` si el cambio es de documentación; no modificar la suite de caracterización salvo aprobación explícita (§6).
-9. **Pruebas DESPUÉS:** repetir `node --test` y, si aplica, el checklist T19; registrar resultados.
+9. **Pruebas DESPUÉS:** repetir `node --test` y, si aplica, el checklist T19; registrar resultados con nº de tests y comparar contra el paso 7.
 10. **Diferencias:** comparar antes/después; cualquier diferencia se investiga antes de continuar (§5).
 11. **Verificación final:** `openspec validate --all`, requisitos/deltas cubiertos, riesgos del cambio cerrados o asumidos, revisión del `git diff`.
 12. **Archivo:** SOLO con tareas completas, verificaciones satisfactorias y autorización expresa del humano (`openspec archive <cambio>`); el humano commitea el resultado (patrón del repo).
@@ -100,7 +100,7 @@ Responsables: **humano** = aprobador (alcance, specs, diffs, commits, archivo); 
 
 **Limitaciones conocidas (verificadas):**
 - `node --test <directorio>` **no funciona** en Node 26 (interpreta el argumento como módulo: "Cannot find module") → usar `node --test` desde la raíz o glob.
-- Un `tests/` vacío o inexistente hace fallar `node --test` (exit 1): la línea base debe dejar siempre ≥ 1 test ejecutable.
+- `node --test` con 0 tests detectados termina en **exit 0 silencioso** (verificado 22/11/2026 con `tests/` vacío y sin `tests/`): una ejecución "0 tests" **NO constituye verificación**; cada cambio debe registrar el número de tests ejecutados en `tasks.md` y tratar como `[!]` cualquier ejecución con 0 tests.
 - `openspec validate` exige en specs principales: `## Purpose` (≥ 50 caracteres), `### Requirement:` dentro de `## Requirements`, texto con `SHALL`/`MUST` (inglés, palabra completa; en español el resto), ≤ 500 caracteres, ≥ 1 `#### Scenario:` con `**WHEN**`/`**THEN**`; los encabezados de delta (`## ADDED...`) son inválidos en specs principales.
 - Los metadatos de traza usan `**Fuente**:` / `**Test**:` (dos fuera de la negrita) para que el parser los excluya del texto normativo.
 - T18 (roundtrip) no se automatiza: requiere navegador (export/import); sus fixtures `roundtrip-*.json` son locales (`.gitignore`). El registro T19/T18 se hace en `tasks.md` del cambio.
