@@ -1,32 +1,33 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Contexto de proyecto (restricciones que guían artefactos y flujos OpenSpec).
+# Incluye solo lo que un agente no puede inferir leyendo el código.
+context: |
+  Proyecto: Sudoku Master — juego web de Sudoku con solver lógico "Paso a Paso".
+  Stack: PHP (solo renderiza index.php) + CSS + JS ES6 con módulos nativos. SIN dependencias externas, SIN package.json, SIN build.
+  Ejecución: SIEMPRE con `php -S localhost:8000` desde la raíz (nunca file:// ni servidor estático: el PHP no se ejecutaría y los módulos nativos no cargarían).
+  Idioma: código, comentarios, UI y todos los artefactos OpenSpec en español.
+  Contrato de estrategia: solve*(board, candidates) -> null | {index, value, reason} | {type:'NOTES_UPDATE', candidates, reason}; sin mutación in situ (main.js compara y sustituye); el orden de la cadena está fijado en js/main.js: noteCleaner primero, forcingChains último (las estrategias asumen candidatos coherentes gracias a noteCleaner).
+  Coordenadas: índice 0 = A1; filas A-I, columnas 1-9; getCoordinate = "ABCDEFGHI"[fila] + (col+1).
+  Tests: suite de caracterización en tests/ con Node (sin dependencias; node --test o scripts .mjs importando los módulos puros de js/); fixtures JSON estáticos en tests/fixtures/. js/strategies/* y js/utils.js son puros (sin DOM) y testables sin navegador; js/main.js requiere navegador (verificación manual).
+  Regla de oro: los tests de caracterización capturan el comportamiento ACTUAL en el momento de la adaptación (línea base), no el comportamiento deseado; no modificar los resultados esperados para encajar en implementaciones futuras.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+# Reglas por artefacto.
+rules:
+  proposal:
+    - En español; indicar explícitamente qué está fuera de alcance.
+    - Justificar cada cambio de comportamiento referenciando un riesgo o defecto documentado en docs/openspec/diagnostico-inicial.md.
+  specs:
+    - Distinguir comportamiento observado (línea base) de requisito aprobado.
+  tasks:
+    - Incluir en cada cambio la ejecución de los tests de caracterización ANTES y DESPUÉS, y el registro de diferencias.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+# Guía por operación.
+operations:
+  apply:
+    guidance:
+      - No modificar js/strategies/* ni js/utils.js sin haber ejecutado antes la línea base de tests de caracterización.
+      - Mantener resúmenes de tests concisos (antes/después).
+  archive:
+    guidance:
+      - Resumir el resultado del archivado y confirmar que la línea base sigue verde.
