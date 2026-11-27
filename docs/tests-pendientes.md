@@ -23,5 +23,14 @@ Los tests de técnicas avanzadas usan fixtures sintéticos deterministas constru
 
 - **T18 (roundtrip export/import): 4/4 OK** — export full y variantes de checkboxes (`_clean`), imports con fichero real (`browser_file_upload`) y `DataTransfer`, ficheros corrupto y malformado, sin selección. Fixtures locales en `tests/fixtures/roundtrip-*.json` (gitignoreados).
 - **T19 (checklist UI, 12 puntos): 10/12 OK** — generación por dificultad, entrada teclado/numpad, modo notas, deshacer (botón y Ctrl+Z), reinicio (confirm ok/cancel), resaltado, victoria manual, historial, Paso a Paso, Resolver Auto.
-  - ⚠️ Punto 6 (error en tiempo real) y 12 (Resolver Auto) → defectos **D-1** y **D-2** (violan el spec `juego`). Punto 1 (dificultades 60/64) → **conforme a spec** (`generacion-puzzle`, "Número de huecos final limitado por la unicidad", test T20 ✔). Todos documentados en `tasks.md` (Tarea 12); D-1/D-2 abiertos en el cambio `defectos-baseline-d1-d2`.
+  - ⚠️ Punto 6 (error en tiempo real) y 12 (Resolver Auto) → defectos **D-1** y **D-2** corregidos en el cambio `defectos-baseline-d1-d2`.
+  - Punto 1 (dificultades 60/64) → **conforme a spec** (`generacion-puzzle`, "Número de huecos final limitado por la unicidad", test T20 ✔).
 - Método: `php -S localhost:8000` + Chromium vía MCP Playwright del agente (sin dependencias en el repo). El export se interceptó como data-URI (contenido íntegro del JSON); los diálogos (`alert`/`confirm`) se sobrescribieron en la página para no interrumpir la automatización.
+
+## Correcciones aplicadas (`defectos-baseline-d1-d2`)
+
+| Defecto | Qué pasaba | Fijado con | Verificado |
+|---|---|---|---|
+| **D-1** (menor) | `seen[val]=0` es falsy → duplicados donde primera ocurrencia=A1 no se marcan rojo | `if (seen[val])` → `if (seen[val] !== undefined)` | A1='2' + '2' en F1 → ambas celdas con clase `error` |
+| **D-2** (crítico) | `solveBacktracking` no valida input → resolver auto completa tablero con duplicados + victoria silenciosa | Pre-validación `isBoardConsistent()` + post-validación `updateBoardValidation()` antes de checkWinCondition | Duplicado manual → alert "Sin solución.", tablero intacto; partida válida → 81/81 + win=true |
+| O-1 | Alert "¡FELICIDADES!" solo en completado manual, solver en silencio | Delta spec incluido en `specs/juego/spec.md` | Victoria manual = alert; Solver Auto = silent game-won |
