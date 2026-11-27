@@ -80,9 +80,9 @@ La aplicación SHALL resaltar todas las celdas con el mismo valor que el pulsado
 - **THEN** todas las celdas que contienen 4 y las notas que incluyen 4 se resaltan
 
 ### Requirement: Victoria
-La aplicación SHALL declarar la partida ganada únicamente cuando el tablero esté completo (sin huecos) y sin celdas marcadas como error, mostrando un mensaje y deshabilitando los botones de solver; el usuario SHALL poder seguir jugando con Deshacer.
-**Fuente**: observado — `checkWinCondition` (`main.js:226-240`); diagnóstico H12. (Requisito de referencia: no está explícito en README; capturado como línea base.)
-**Test**: T19 (verificación manual en navegador).
+La aplicación SHALL declarar la partida ganada únicamente cuando el tablero esté completo (sin huecos) y sin celdas marcadas como error, marcando el tablero como ganado y deshabilitando los botones de solver; el usuario SHALL poder seguir jugando con Deshacer. La alerta de felicitación SHALL mostrarse únicamente cuando la partida se completa manualmente por el usuario; el completado por solver (Paso a Paso o Resolver Auto) SHALL declarar la victoria en silencio (sin alerta).
+**Fuente**: observado — `checkWinCondition` (`main.js:226-240`); diagnóstico H12. (Requisito de referencia: no está explícito en README; capturado como línea base.) Matizado por O-1 de `baseline-caracterizacion` (T18/T19 Playwright, 2026-11-27).
+**Test**: T19 (verificación en navegador, Playwright).
 
 #### Scenario: Completado correcto
 - **WHEN** el usuario completa la última celda sin errores
@@ -91,6 +91,10 @@ La aplicación SHALL declarar la partida ganada únicamente cuando el tablero es
 #### Scenario: Completado con errores
 - **WHEN** el tablero queda completo pero contiene duplicados
 - **THEN** la aplicación no declara la victoria
+
+#### Scenario: Completado por solver
+- **WHEN** el tablero se completa mediante el solver (Paso a Paso o Resolver Auto) sin errores
+- **THEN** la aplicación marca el tablero como ganado y deshabilita los botones de solver sin mostrar la alerta de felicitación
 
 ### Requirement: Historial de acciones visible
 La aplicación SHALL mostrar en un panel de historial todas las acciones (manual, notas, solver, algorítmicas) con su tipo y descripción, añadiendo las nuevas al final y mostrando "Historial vacío" cuando no hay acciones.
