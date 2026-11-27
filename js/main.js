@@ -184,16 +184,21 @@ function isBoardConsistent() {
     for(let i=0; i<9; i++) { const u=[]; for(let c=0;c<9;c++) u.push(i*9+c); units.push(u); }
     for(let i=0; i<9; i++) { const u=[]; for(let r=0;r<9;r++) u.push(r*9+i); units.push(u); }
     for(let b=0;b<9;b++){const u=[];const sr=Math.floor(b/3)*3;const sc=(b%3)*3;for(let r=0;r<3;r++)for(let c=0;c<3;c++)u.push((sr+r)*9+(sc+c));units.push(u);}
+    let hasError=false;
     for(const unit of units){
+        const s={};
         for(const idx of unit){
-            const val = parseInt(cells[idx].querySelector('.value').innerText || '0', 10);
-            if(val!==0){
-                if(seen[val]!==undefined)return false;
-                seen[val]=idx;
+            const cell = cells[idx];
+            if(!cell) continue;
+            const val = parseInt(cell.querySelector('.value').innerText, 10);
+            if(!isNaN(val) && val!==0){
+                if(s[val]!==undefined){hasError=true;break;}
+                s[val]=idx;
             }
         }
+        if(hasError)break;
     }
-    return true;
+    return !hasError;
 }
 
 function updateBoardValidation() {
