@@ -175,6 +175,25 @@ function inputNumber(num) {
     }
 }
 
+// Devuelve true si el tablero es consistente (sin duplicados en fila/col/caja). Falso → duplicados detectados.
+function isBoardConsistent() {
+    const seen = {};
+    const units = [];
+    for(let i=0; i<9; i++) { const u=[]; for(let c=0;c<9;c++) u.push(i*9+c); units.push(u); }
+    for(let i=0; i<9; i++) { const u=[]; for(let r=0;r<9;r++) u.push(r*9+i); units.push(u); }
+    for(let b=0;b<9;b++){const u=[];const sr=Math.floor(b/3)*3;const sc=(b%3)*3;for(let r=0;r<3;r++)for(let c=0;c<3;c++)u.push((sr+r)*9+(sc+c));units.push(u);}
+    for(const unit of units){
+        for(const idx of unit){
+            const val = board[idx];
+            if(val!==0){
+                if(seen[val]!==undefined)return false;
+                seen[val]=idx;
+            }
+        }
+    }
+    return true;
+}
+
 function updateBoardValidation() {
     document.querySelectorAll('.cell').forEach(c => c.classList.remove('error'));
     let errors = new Set();
@@ -199,7 +218,7 @@ function updateBoardValidation() {
         unit.forEach(idx => {
             let val = board[idx];
             if (val !== 0) {
-                if (seen[val]) {
+                if (seen[val] !== undefined) {
                     errors.add(idx);
                     errors.add(seen[val]);
                 } else {
@@ -438,6 +457,12 @@ function applyStep(result, stratName) {
 }
 
 function solveInstant() {
+    // Pre-validar coherencia del tablero: detectar duplicados manuales
+    if (!isBoardConsistent()) {
+        alert("Sin solución.");
+        return;
+    }
+
     let tempBoard = [...board];
     if (solveBacktracking(tempBoard)) {
         let changes = [];
@@ -453,6 +478,9 @@ function solveInstant() {
             if (val !== 0) updateCellVisual(cell, val);
         });
         if (changes.length > 0) recordAction('algo', 'Resolución Instantánea', changes);
+
+        // Post-validación en profundidad: re-marcar errores tras actualización visual
+        updateBoardValidation();
         checkWinCondition(true);
 
     } else {
