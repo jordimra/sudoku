@@ -176,7 +176,9 @@ function inputNumber(num) {
 }
 
 // Devuelve true si el tablero es consistente (sin duplicados en fila/col/caja). Falso → duplicados detectados.
+// Lee valores directamente del DOM para evitar ambigüedad con variables internas.
 function isBoardConsistent() {
+    const cells = document.querySelectorAll('.cell');
     const seen = {};
     const units = [];
     for(let i=0; i<9; i++) { const u=[]; for(let c=0;c<9;c++) u.push(i*9+c); units.push(u); }
@@ -184,7 +186,7 @@ function isBoardConsistent() {
     for(let b=0;b<9;b++){const u=[];const sr=Math.floor(b/3)*3;const sc=(b%3)*3;for(let r=0;r<3;r++)for(let c=0;c<3;c++)u.push((sr+r)*9+(sc+c));units.push(u);}
     for(const unit of units){
         for(const idx of unit){
-            const val = board[idx];
+            const val = parseInt(cells[idx].querySelector('.value').innerText || '0', 10);
             if(val!==0){
                 if(seen[val]!==undefined)return false;
                 seen[val]=idx;
